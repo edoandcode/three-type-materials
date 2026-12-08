@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.build.tsbuildinfo",
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": false,
+    "skipLibCheck": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "declarationMap": true,
+    "noEmit": false,
+    "composite": true,
+    "outDir": "./.types",
+    "rootDir": "./src/lib",
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["src/lib/index.ts", "src/lib/three-type-materials/**/*.ts", "src/lib/vendor.d.ts"]
+}
