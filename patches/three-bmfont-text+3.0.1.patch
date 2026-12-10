@@ -1,0 +1,29 @@
+diff --git a/node_modules/three-bmfont-text/index.js b/node_modules/three-bmfont-text/index.js
+index 929a3ee..d90bc25 100755
+--- a/node_modules/three-bmfont-text/index.js
++++ b/node_modules/three-bmfont-text/index.js
+@@ -12,7 +12,9 @@ module.exports = function createTextGeometry (opt) {
+ }
+ 
+ function TextGeometry (opt) {
+-  Base.call(this)
++  // BufferGeometry is a native class in modern Three.js, so it must be
++  // constructed with Reflect.construct rather than called as a function.
++  var geometry = Reflect.construct(Base, [], TextGeometry)
+ 
+   if (typeof opt === 'string') {
+     opt = { text: opt }
+@@ -20,10 +22,11 @@ function TextGeometry (opt) {
+ 
+   // use these as default values for any subsequent
+   // calls to update()
+-  this._opt = Object.assign({}, opt)
++  geometry._opt = Object.assign({}, opt)
+ 
+   // also do an initial setup...
+-  if (opt) this.update(opt)
++  if (opt) geometry.update(opt)
++  return geometry
+ }
+ 
+ inherits(TextGeometry, Base)

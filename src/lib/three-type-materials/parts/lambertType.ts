@@ -76,6 +76,7 @@ export default class LambertType extends Type {
             const {userData: {uniforms}} = material;
     
             shader.uniforms = Type.mergeUniforms(shader.uniforms, uniforms);
+            shader.vertexShader = MyShaderLib.meshlambert_vert;
             shader.fragmentShader = MyShaderLib.meshlambert_frag;
             
             this.renderTargets.map(({rt, rtScene, rtCamera}) => {

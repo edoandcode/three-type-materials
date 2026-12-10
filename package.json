@@ -1,6 +1,6 @@
 {
   "name": "@edoandcode/three-type-materials",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "description": "Typography materials for Three.js",
@@ -14,23 +14,29 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "prebuild": "patch-package",
     "typecheck": "tsc -b",
     "test": "npm run typecheck",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "dependencies": {
-    "load-bmfont": "^1.4.1",
-    "three-bmfont-text": "^3.0.1"
+    "load-bmfont": "^1.4.1"
   },
   "peerDependencies": {
-    "three": "^0.125.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",
+    "@types/three": "^0.187.0",
+    "patch-package": "^8.0.1",
+    "three": "^0.187.0",
+    "three-bmfont-text": "^3.0.1",
     "typescript": "~5.8.3",
     "vite": "^7.1.2",
     "vite-plugin-dts": "^4.5.4"

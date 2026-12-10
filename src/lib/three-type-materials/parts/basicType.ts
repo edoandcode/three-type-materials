@@ -50,6 +50,7 @@ export default class BasicType extends Type {
             const {userData: {uniforms}} = material;
     
             shader.uniforms = Type.mergeUniforms(shader.uniforms, uniforms);
+            shader.vertexShader = MyShaderLib.meshbasic_vert;
             shader.fragmentShader = MyShaderLib.meshbasic_frag;
             
             this.renderTargets.map(({rt, rtScene, rtCamera}) => {

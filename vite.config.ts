@@ -17,7 +17,7 @@ export default defineConfig(({ command }) => ({
       fileName: (format) => format === 'cjs' ? 'index.cjs' : 'index.es.js',
       formats: ['es', 'cjs'],
     },
-    rollupOptions: { external: ['three', 'load-bmfont', 'three-bmfont-text', 'three-bmfont-text/shaders/msdf.js'] },
+    rollupOptions: { external: ['three', 'load-bmfont'] },
     outDir: resolve(__dirname, 'dist'),
     emptyOutDir: true,
     sourcemap: true,

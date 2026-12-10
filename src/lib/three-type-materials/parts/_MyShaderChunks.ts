@@ -1,29 +1,30 @@
 export const MyShaderChunks = {
-    dynamic_uv: 
-    `
-        vec2 repeat = uRepeat;
-        vec2 dynamic_uv = fract(vUv * repeat + vec2(uTime) * uTimeXY );
-    `,
     map_fragment: 
     `
         #ifdef USE_MAP
-            vec4 texelColor = texture2D( map, dynamic_uv );
-            texelColor = mapTexelToLinear( texelColor );
-            texelColor.a *= opacity;
-            diffuseColor = texelColor;
+            vec2 dynamicMapUv = fract( vMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            vec4 sampledDiffuseColor = texture2D( map, dynamicMapUv );
+            #ifdef DECODE_VIDEO_TEXTURE
+                sampledDiffuseColor = sRGBTransferEOTF( sampledDiffuseColor );
+            #endif
+            diffuseColor *= sampledDiffuseColor;
         #endif
     `,
     alphamap_fragment: 
     `
         #ifdef USE_ALPHAMAP
-            diffuseColor.a *= texture2D( alphaMap, dynamic_uv ).g;   
+            vec2 dynamicAlphaMapUv = fract( vAlphaMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            diffuseColor.a *= texture2D( alphaMap, dynamicAlphaMapUv ).g;
         #endif
     `,
     emissivemap_fragment: 
     `
         #ifdef USE_EMISSIVEMAP
-            vec4 emissiveColor = texture2D( emissiveMap, dynamic_uv );
-            emissiveColor.rgb = emissiveMapTexelToLinear( emissiveColor ).rgb;
+            vec2 dynamicEmissiveMapUv = fract( vEmissiveMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            vec4 emissiveColor = texture2D( emissiveMap, dynamicEmissiveMapUv );
+            #ifdef DECODE_VIDEO_TEXTURE_EMISSIVE
+                emissiveColor = sRGBTransferEOTF( emissiveColor );
+            #endif
             totalEmissiveRadiance *= emissiveColor.rgb;
         #endif
     `,
@@ -31,7 +32,8 @@ export const MyShaderChunks = {
     `
         float specularStrength;
         #ifdef USE_SPECULARMAP
-            vec4 texelSpecular = texture2D( specularMap, dynamic_uv );
+            vec2 dynamicSpecularMapUv = fract( vSpecularMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            vec4 texelSpecular = texture2D( specularMap, dynamicSpecularMapUv );
             specularStrength = texelSpecular.r;
         #else
             specularStrength = 1.0;
@@ -47,13 +49,12 @@ export const MyShaderChunks = {
             // Evaluate the derivative of the height w.r.t. screen-space using forward differencing (listing 2)
             
             vec2 dHdxy_fwd() {
-                vec2 repeat = uRepeat;
-                vec2 dynamic_uv = fract(vUv * repeat + vec2(uTime) * uTimeXY );
-                vec2 dSTdx = dFdx( dynamic_uv );
-                vec2 dSTdy = dFdy( dynamic_uv );
-                float Hll = bumpScale * texture2D( bumpMap, dynamic_uv ).x;
-                float dBx = bumpScale * texture2D( bumpMap, dynamic_uv + dSTdx ).x - Hll;
-                float dBy = bumpScale * texture2D( bumpMap, dynamic_uv + dSTdy ).x - Hll;
+                vec2 dynamicBumpMapUv = fract( vBumpMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+                vec2 dSTdx = dFdx( dynamicBumpMapUv );
+                vec2 dSTdy = dFdy( dynamicBumpMapUv );
+                float Hll = bumpScale * texture2D( bumpMap, dynamicBumpMapUv ).x;
+                float dBx = bumpScale * texture2D( bumpMap, dynamicBumpMapUv + dSTdx ).x - Hll;
+                float dBy = bumpScale * texture2D( bumpMap, dynamicBumpMapUv + dSTdy ).x - Hll;
                 return vec2( dBx, dBy );
             }
             vec3 perturbNormalArb( vec3 surf_pos, vec3 surf_norm, vec2 dHdxy ) {
@@ -73,16 +74,16 @@ export const MyShaderChunks = {
     displacementmap_vertex: 
     `
         #ifdef USE_DISPLACEMENTMAP
-            vec2 repeat = uRepeat;
-            vec2 dynamic_uv = fract(vUv * repeat + vec2(uTime) * uTimeXY );
-            transformed += normalize( objectNormal ) * ( texture2D( displacementMap, dynamic_uv).x * displacementScale + displacementBias );
+            vec2 dynamicDisplacementMapUv = fract( vDisplacementMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            transformed += normalize( objectNormal ) * ( texture2D( displacementMap, dynamicDisplacementMapUv ).x * displacementScale + displacementBias );
         #endif
     `,
     metalnessmap_fragment:
     `
         float metalnessFactor = metalness;
             #ifdef USE_METALNESSMAP
-            vec4 texelMetalness = texture2D( metalnessMap, dynamic_uv );
+            vec2 dynamicMetalnessMapUv = fract( vMetalnessMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            vec4 texelMetalness = texture2D( metalnessMap, dynamicMetalnessMapUv );
             // reads channel B, compatible with a combined OcclusionRoughnessMetallic (RGB) texture
             metalnessFactor = texelMetalness.b;
         #endif
@@ -91,7 +92,8 @@ export const MyShaderChunks = {
     `
         float roughnessFactor = roughness;
         #ifdef USE_ROUGHNESSMAP
-            vec4 texelRoughness = texture2D( roughnessMap, dynamic_uv );
+            vec2 dynamicRoughnessMapUv = fract( vRoughnessMapUv * uRepeat + vec2( uTime ) * uTimeXY );
+            vec4 texelRoughness = texture2D( roughnessMap, dynamicRoughnessMapUv );
             // reads channel G, compatible with a combined OcclusionRoughnessMetallic (RGB) texture
             roughnessFactor = texelRoughness.g;
         #endif
