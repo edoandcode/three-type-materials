@@ -25,7 +25,7 @@ export interface TypeOptions {
   background?: THREE.Color | string | number;
   transform?: TypeTransform;
   axisHelper?: boolean;
-  uniforms?: Record<string, THREE.IUniform>;
+  uniforms?: Record<string, THREE.IUniform["value"]>;
   materialOptions?: Record<string, unknown>;
   MyVertexShader?: string;
   MyFragmentShader?: string;
